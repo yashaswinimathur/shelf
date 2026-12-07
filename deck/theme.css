@@ -1,0 +1,27 @@
+/* =====================================================================
+   theme.css · colours, fonts and figure styles shared by slides and notes
+   Change a colour here and both follow.
+   ===================================================================== */
+:root {
+  --paper: #fbf8f1; --ink: #1d1c1a; --line: #2b2a28; --mute: #77726a; --tint: rgba(0,0,0,.035); --card: #ffffff;
+  --accent: #e05a47; --hi: #ffd85c;
+  --c-green: #9cc58a; --c-blue: #86aee0; --c-orange: #f3b48c; --c-yellow: #e9c46a; --c-pink: #f4a7b9; --c-purple: #b9a6e8; --c-red: #e05a47;
+  --font: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Space Mono", ui-monospace, Menlo, monospace;
+  --hand: "Gochi Hand", "Patrick Hand", "Comic Neue", cursive;
+  --serif: "Newsreader", Georgia, serif;
+}
+body.dark { --paper: #18191e; --ink: #efe9dd; --line: #efe9dd; --mute: #a39d92; --tint: rgba(255,255,255,.04); --card: #22242b; --c-green: #7fae6e; --c-blue: #6a8fc4; --c-orange: #d98f63; --c-yellow: #cfa94c; --c-pink: #d98aa0; --c-purple: #9a86d0; }
+/* ---------- figures ---------- */
+svg.fig { overflow: visible; }
+.shape { transition: transform .9s cubic-bezier(.5,0,.2,1), opacity .5s; }
+.shape .bar { transition: width .8s cubic-bezier(.5,0,.2,1); }
+.f-label { font: 400 22px "Patrick Hand", var(--hand); fill: var(--ink); }
+.f-tag { font: 700 20px var(--mono); fill: var(--accent); }
+.f-text { font: 400 26px var(--font); fill: var(--ink); } .f-text.big { font-size: 40px; font-weight: 700; }
+.f-hand { font: 400 32px var(--hand); }
+.f-count { font: 700 26px var(--mono); fill: var(--ink); }
+
+.hand { font: 400 1.15em/1.15 var(--hand); color: var(--accent); display: inline-block; transform: rotate(-2deg); }
+.hl { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--hi) 65%, transparent) 60%); }
+@media (prefers-reduced-motion: reduce) { .shape, .shape .bar { transition: none !important; } }

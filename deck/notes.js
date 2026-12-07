@@ -1,0 +1,104 @@
+/* =====================================================================
+   notes.js · background notes: a normal scrolling page whose figures
+   you can step through (same figure() as the slides).
+   ---------------------------------------------------------------------
+   <svg class="fig" data-fig="name"></svg>      a stepper appears under it
+     data-at="3"          start at step 3 instead of 0
+     data-print="steps"   in the PDF, print every step as a small strip
+                          (otherwise the PDF shows the last step)
+   figure("name", { …, captions: ["…", "…"] })  one line of text per step (optional)
+   Keys on a figure (click it first): → / space next, ← back, Home restart.
+   <h2> headings fill the contents list automatically.
+   ===================================================================== */
+(() => {
+  const { FIGS, build, stateAt, paint, effects } = window.Fig;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function stepper(svg) {
+    const def = FIGS[svg.dataset.fig]; if (!def) return console.warn("notes: no figure called", svg.dataset.fig);
+    const n = def.steps.length;
+    const box = document.createElement("figure"); box.className = "stepfig"; box.tabIndex = 0;
+    svg.replaceWith(box); box.appendChild(svg);
+    box.insertAdjacentHTML("beforeend", `<figcaption><span class="cap"></span><span class="ctl">
+      <button data-a="restart" title="start again (Home)">↺</button><button data-a="prev" title="back (←)">←</button>
+      <span class="k"></span><button data-a="next" title="next (→)">→</button><button data-a="play" title="play all">▶</button></span></figcaption>`);
+    svg._G = build(svg, def);
+    let k = 0, timer = null;
+    const cap = box.querySelector(".cap"), kk = box.querySelector(".k"), play = box.querySelector("[data-a=play]");
+    function go(j, animate = true) {
+      const forward = j > k; k = Math.max(0, Math.min(n - 1, j));
+      const S = stateAt(def, k); paint(svg._G, S, animate);
+      if (animate && forward) effects(svg._G, def.steps[k], S);
+      kk.textContent = `${k + 1} / ${n}`;
+      cap.innerHTML = def.captions?.[k] ?? "";
+      if (window.renderMathInElement) renderMathInElement(cap, MATH);
+      box.querySelector("[data-a=prev]").disabled = k === 0;
+      box.querySelector("[data-a=next]").disabled = k === n - 1;
+    }
+    const stop = () => { clearInterval(timer); timer = null; play.textContent = "▶"; };
+    function toggle() {
+      if (timer) return stop();
+      if (k === n - 1) go(0, false);
+      play.textContent = "❚❚";
+      timer = setInterval(() => (k < n - 1 ? go(k + 1) : stop()), reduce ? 2200 : 1700);
+    }
+    box.addEventListener("click", (e) => {
+      const a = e.target.closest("button")?.dataset.a;
+      if (a === "play") return toggle();
+      stop();
+      if (a === "next") go(k + 1); else if (a === "prev") go(k - 1); else if (a === "restart") go(0, false);
+      else if (e.target.closest("svg")) go(k < n - 1 ? k + 1 : 0, k < n - 1);
+    });
+    box.addEventListener("keydown", (e) => {
+      if (["ArrowRight", " "].includes(e.key)) { e.preventDefault(); stop(); go(k + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); stop(); go(k - 1); }
+      else if (e.key === "Home") { stop(); go(0, false); }
+    });
+    box._steps = { def, n, go: (j) => go(j, false), at: () => k };
+    go(+svg.dataset.at || 0, false);
+  }
+
+  /* PDF: the last step of each figure, or a strip of every step with data-print="steps" */
+  function beforePrint() {
+    document.body.dataset.wasDark = document.body.classList.contains("dark") ? "1" : ""; document.body.classList.remove("dark");
+    document.querySelectorAll("figure.stepfig").forEach((box) => {
+      const svg = box.querySelector("svg.fig"), { def, n } = box._steps;
+      if (box.querySelector(".strip")) return;   // already laid out (beforeprint can fire twice)
+      box._was = box._steps.at();
+      if (svg.dataset.print !== "steps") { box._steps.go(n - 1); return; }
+      const strip = document.createElement("div"); strip.className = "strip";
+      for (let j = 0; j < n; j++) {
+        const cell = document.createElement("div"); const c = svg.cloneNode(false); cell.appendChild(c);
+        const G = build(c, def); paint(G, stateAt(def, j), false);
+        cell.insertAdjacentHTML("beforeend", `<div class="cap">${j + 1}. ${def.captions?.[j] ?? ""}</div>`);
+        strip.appendChild(cell);
+      }
+      if (window.renderMathInElement) renderMathInElement(strip, MATH);
+      box.appendChild(strip);
+    });
+  }
+  function afterPrint() {
+    if (document.body.dataset.wasDark) document.body.classList.add("dark");
+    document.querySelectorAll("figure.stepfig").forEach((box) => { box.querySelector(".strip")?.remove(); box._steps.go(box._was ?? 0); }); }
+
+  const MATH = { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false };
+  function init() {
+    // light / dark: follows the device until you press the button once
+    let pref = null; try { pref = localStorage.getItem("notes-dark"); } catch (x) {}
+    const dark = pref === null ? matchMedia("(prefers-color-scheme: dark)").matches : pref === "1";
+    document.body.classList.toggle("dark", dark);
+    document.querySelectorAll("[data-toggle=dark]").forEach((b) => (b.onclick = () => { const on = document.body.classList.toggle("dark"); try { localStorage.setItem("notes-dark", on ? "1" : "0"); } catch (x) {} }));
+    // contents from the h2 headings
+    const toc = document.getElementById("toc");
+    if (toc) {
+      const hs = [...document.querySelectorAll("article h2")];
+      hs.forEach((h, i) => { if (!h.id) h.id = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "s" + i; });
+      toc.innerHTML = hs.map((h) => `<a href="#${h.id}">${h.textContent}</a>`).join("");
+    }
+    if (window.renderMathInElement) renderMathInElement(document.querySelector("article") || document.body, MATH);
+    document.querySelectorAll("svg.fig").forEach(stepper);
+    addEventListener("beforeprint", beforePrint); addEventListener("afterprint", afterPrint);
+    window.notes = { print: () => window.print(), beforePrint, afterPrint };
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
+})();

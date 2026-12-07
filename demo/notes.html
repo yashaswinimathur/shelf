@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes · Knapsack, greedy and the factor 2</title>
+<!-- Background notes template. Copy this file, keep the <head>, replace the article. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Gochi+Hand&family=Patrick+Hand&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../deck/katex/katex.min.css">
+<link rel="stylesheet" href="../deck/theme.css">
+<link rel="stylesheet" href="../deck/notes.css">
+<script src="../deck/katex/katex.min.js"></script>
+<script src="../deck/katex/auto-render.min.js"></script>
+<script src="../deck/figure.js"></script>
+<script src="../deck/notes.js"></script>
+<script src="figures/knapsack.js"></script>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="kick">Background notes · for the talk</p>
+  <h1>Knapsack, greedy, and the factor 2</h1>
+  <div class="byline"><span>Yashaswini Mathur</span><span>·</span><span>December 2026</span><span>·</span><a href="slides.html">slides</a><button data-toggle="dark" title="light / dark">◐</button></div>
+  <nav id="toc"></nav>
+</header>
+
+<article>
+<p>These notes go with the slides. They take the same pictures slower, with the details a talk skips. Click any figure, or use its arrows, to step through it.</p>
+
+<h2>The problem</h2>
+<div class="definition">
+  <span class="tag">Definition · 0-1 knapsack</span>
+  <p>Given items $1,\dots,n$ with sizes $s_i \le B$ and profits $p_i \ge 0$, and a capacity $B$, choose a set $S$ with $\sum_{i\in S} s_i \le B$ maximising $\sum_{i \in S} p_i$.</p>
+</div>
+<aside class="margin">this is the exact same figure as slide 2. It lives in figures/knapsack.js</aside>
+<p>In the pictures, an item's <b>width is its size</b> and its <b>height is its profit</b>, so a tall thin block is a good deal.</p>
+
+<svg class="fig" data-fig="knapsack" data-print="steps"></svg>
+
+<h2>Why greedy alone fails</h2>
+<p>Greedy by density can be arbitrarily bad: one tiny, very dense item can block one huge item. With sizes $1$ and $B$ and profits $2$ and $B$, greedy gets $2$ while the optimum is $B$.</p>
+<details class="check">
+  <summary>does sorting by profit instead fix it?</summary>
+  <p>No. Take one item of size $B$ and profit $2$, and $B$ items of size $1$ and profit $1.9$ each. Sorting by profit takes the big item and gets $2$; the optimum gets $1.9B$.</p>
+</details>
+
+<h2>The fix and its proof</h2>
+<div class="theorem">
+  <span class="tag">Claim</span>
+  <p>Let $G$ be the greedy profit and $p_{\max}$ the best single item. Then $\max(G, p_{\max}) \ge \tfrac12\,\mathrm{OPT}$.</p>
+</div>
+<div class="proof">
+  <p>Sort by density and let $k$ be the first item greedy cannot fit. Items $1,\dots,k$ overfill the knapsack, and they are the densest, so their profit is at least the fractional optimum: $$\sum_{i\le k} p_i \;\ge\; \mathrm{OPT}_{\text{frac}} \;\ge\; \mathrm{OPT}.$$ The left side is at most $G + p_k \le G + p_{\max} \le 2\max(G, p_{\max})$.</p>
+</div>
+<aside class="margin">the fractional optimum fills the knapsack greedily and cuts the last item</aside>
+<div class="idea">
+  <span class="tag">The idea to remember</span>
+  <p>The only way greedy loses is by stopping just before one item. That single item is the other half of the answer.</p>
+</div>
+
+<h2>A second picture: contracting an edge</h2>
+<p>The same engine draws graphs. Contracting $uv$ replaces $u$ and $v$ by one vertex $w$ adjacent to everything either was adjacent to. Edges to a common neighbour merge, so the graph stays simple.</p>
+<svg class="fig" data-fig="contract"></svg>
+<script>
+/* Edges first, then vertices on top (shapes are drawn in the order written).
+   A line is "at" one end and goes "to" that far away: to = other end − this end. */
+const E = (p, q) => ({ kind: "line", at: p, to: [q[0] - p[0], q[1] - p[1]], width: 3 });
+{
+  const u = [260, 180], v = [420, 180], w = [340, 180], a = [120, 80], b = [120, 280], c = [560, 70], d = [580, 290], e = [340, 320];
+  const V = (p, label, extra = {}) => ({ kind: "circle", at: p, r: 22, label, color: "paper", ...extra });
+  figure("contract", {
+    viewBox: "0 0 720 380",
+    captions: [
+      "A graph. We will contract the edge $uv$.",
+      "Pick the edge $uv$.",
+      "Slide $u$ and $v$ together; their edges follow.",
+      "One vertex $w$ is left. The two edges to $e$ became one.",
+      "One vertex fewer, and $w$ sees $N(u) \\cup N(v) \\setminus \\{u, v\\}$.",
+    ],
+    shapes: {
+      ua: E(u, a), ub: E(u, b), ue: E(u, e), vc: E(v, c), vd: E(v, d), ve: E(v, e),
+      uv: E(u, v),
+      wa: { ...E(w, a), hidden: true }, wb: { ...E(w, b), hidden: true }, wc: { ...E(w, c), hidden: true }, wd: { ...E(w, d), hidden: true }, we: { ...E(w, e), hidden: true },
+      a: V(a, "a"), b: V(b, "b"), c: V(c, "c"), d: V(d, "d"), e: V(e, "e"),
+      v: V(v, "v"), u: V(u, "u"),
+      note: { kind: "hand", at: [400, 48], text: "contract this edge", hidden: true },
+      ptr: { kind: "arrow", at: [430, 62], to: [-80, 104], bend: 0.3, color: "red", hidden: true },
+      count: { kind: "hand", at: [20, 360], text: "7 vertices", color: "ink" },
+    },
+    steps: [
+      {},
+      { uv: { color: "red", width: 7 }, note: "show", ptr: "show", u: { color: "pink" }, v: { color: "pink" } },
+      { note: "hide", ptr: "hide", uv: "hide",
+        _: { hide: ["ua", "ub", "ue", "vc", "vd", "ve"], show: ["wa", "wb", "wc", "wd", "we"] },
+        u: { at: w }, v: { at: w } },
+      { v: "hide", u: { text: "w", color: "yellow", pulse: true }, we: { color: "red", width: 6 } },
+      { we: { color: "ink", width: 3 }, count: { text: "6 vertices", pulse: true } },
+    ],
+  });
+}
+</script>
+
+<h2>Making your own</h2>
+<p>A figure is a list of <code>shapes</code> and a list of <code>steps</code>; each step names only what changes. Captions are optional, one per step. The same <code>figure(…)</code> works on a slide (each step is a click) and here (each step is a press of →). Arrows: <code>{ kind: "arrow", at: [x, y], to: [dx, dy], bend: 0.3 }</code>.</p>
+</article>
+
+<footer>Notes made with the slides kit · Print (Ctrl/Cmd + P) to save a PDF; the knapsack figure prints as a strip of every step.</footer>
+</div>
+</body>
+</html>

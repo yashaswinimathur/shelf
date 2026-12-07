@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approximation, one picture at a time</title>
+<!-- Fonts load from the internet once; offline the slides fall back to system fonts.
+     For fully offline talks, see README ("Fonts"). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Gochi+Hand&family=Patrick+Hand&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../deck/katex/katex.min.css">
+<link rel="stylesheet" href="../deck/theme.css">
+<link rel="stylesheet" href="../deck/deck.css">
+<script src="../deck/katex/katex.min.js"></script>
+<script src="../deck/katex/auto-render.min.js"></script>
+<script src="../deck/figure.js"></script>
+<script src="../deck/deck.js"></script>
+</head>
+<!-- data-pdf="last": the PDF button saves each slide once, as its finished picture. Delete it to get one page per click instead. -->
+<body data-pdf="last">
+<main id="deck-stage">
+
+<!-- ============================ 1 · title ============================ -->
+<section class="slide" data-title="Title">
+  <div class="center"><div>
+    <p class="kick">A demo · December 2026</p>
+    <h1 style="font-size:96px;margin-bottom:20px">Approximation,<br>one picture at a time</h1>
+    <p class="mute">Yashaswini Mathur</p>
+    <p class="hand" style="font-size:40px;margin-top:30px">press → to begin</p>
+  </div></div>
+  <aside class="notes">Welcome. Say what the talk is about in one sentence: we'll see why the obvious greedy fails and how a one-line fix gives a 2-approximation.</aside>
+</section>
+
+<!-- ============================ the idea ============================ -->
+<section class="slide" data-title="The idea">
+  <p class="kick">What this is</p>
+  <h1>Slides that move like a blackboard</h1>
+  <ul>
+    <li data-step="1">A talk is written as a web page: text, maths ($\sum_i p_i$), and figures.</li>
+    <li data-step="2">Each click moves the picture one step: items slide, bounce, change colour, fade out.</li>
+    <li data-step="3">The same figures appear in <b>background notes</b> that readers step through at their own pace.</li>
+    <li data-step="4">Runs in any browser, offline, and exports a PDF handout. <span class="hand">press → to see it</span></li>
+  </ul>
+  <aside class="notes">The next slides are a short sample talk made this way.</aside>
+</section>
+
+<!-- ============================ 2 · weighted knapsack ============================ -->
+<section class="slide" data-title="Weighted knapsack">
+  <p class="kick">The problem</p>
+  <h1>Weighted knapsack</h1>
+  <div style="width:640px">
+    <p><b>Input.</b> Items $1,\dots,n$; item $i$ has a <b>size</b> $s_i$ and a <b>profit</b> $p_i$. A knapsack of <b>capacity</b> $B$.</p>
+    <p class="goal"><b>Goal.</b> Choose $S \subseteq [n]$ with $\sum_{i\in S} s_i \le B$ that maximises $\sum_{i \in S} p_i$.</p>
+  </div>
+  <div class="theorem at" style="left:90px;top:640px;width:640px" data-step="8"><span class="tag">Fix · a 2-approximation</span>Return the better of <b>greedy</b> and the <b>single most profitable item</b>: $\max(\text{greedy}, p_{\max}) \ge \mathrm{OPT}/2$.</div>
+  <svg class="fig" data-fig="knapsack" style="left:780px;top:120px;width:760px;height:700px"></svg>
+  <aside class="notes">Step through slowly. At step 4, pause on the bounce: the big item doesn't fit because greedy already took the tiny one. Then OPT just takes the big item.</aside>
+</section>
+
+<script src="figures/knapsack.js"></script>
+
+<!-- ============================ 3 · builds and maths ============================ -->
+<section class="slide" data-title="Why the fix works">
+  <p class="kick">Proof sketch</p>
+  <h1>Why the better of the two is enough</h1>
+  <ul>
+    <li data-step="1">Sort by density. Let $k$ be the first item greedy <b>can't</b> fit.</li>
+    <li data-step="2">Items $1,\dots,k$ <span class="hl">overfill</span> the knapsack, so by density they beat OPT: $$\sum_{i \le k} p_i \;\ge\; \mathrm{OPT}.$$</li>
+    <li data-step="3">So $\text{greedy} + p_k \ge \mathrm{OPT}$, and both are at most $\max(\text{greedy}, p_{\max})$.</li>
+    <li data-step="4">Hence $2 \cdot \max(\text{greedy}, p_{\max}) \ge \mathrm{OPT}$. <span class="hand">∎ that's it!</span></li>
+  </ul>
+  <p class="hand at" style="left:1080px;top:200px;font-size:36px" data-only="2">(the fractional optimum<br>is even bigger)</p>
+  <aside class="notes">Builds: each bullet appears on a click (data-step). The handwritten aside only shows on step 2 (data-only).</aside>
+</section>
+
+<!-- ============================ 4 · a geometry figure ============================ -->
+<section class="slide" data-title="Dominating set on segments">
+  <p class="kick">Another picture</p>
+  <h1>Dominating set on segments</h1>
+  <div style="width:560px">
+    <p>Pick the fewest segments so that every segment <b>crosses</b> a picked one.</p>
+    <p class="hand" data-step="3">two are enough here,<br>and no single segment crosses all the others</p>
+  </div>
+  <svg class="fig" data-fig="segments" style="left:700px;top:150px;width:820px;height:660px"></svg>
+  <aside class="notes">Same figure engine, different shapes: lines that change colour and thickness per step.</aside>
+</section>
+<script>
+figure("segments", {
+  viewBox: "0 0 820 660",
+  shapes: {
+    // each segment: "at" is one end, "to" is how far the other end is from it
+    A: { kind: "line", at: [40, 230], to: [480, -60], dots: true, width: 4 },
+    B: { kind: "line", at: [600, 60], to: [60, 500], dots: true, width: 4 },
+    s1: { kind: "line", at: [100, 120], to: [60, 220], dots: true, width: 4 },
+    s2: { kind: "line", at: [240, 90], to: [-40, 230], dots: true, width: 4 },
+    s3: { kind: "line", at: [380, 120], to: [-50, 180], dots: true, width: 4 },
+    s4: { kind: "line", at: [470, 290], to: [290, 40], dots: true, width: 4 },
+    s5: { kind: "line", at: [560, 450], to: [200, -30], dots: true, width: 4 },
+    s6: { kind: "line", at: [700, 120], to: [-140, 80], dots: true, width: 4 },
+    s7: { kind: "line", at: [430, 140], to: [130, 190], dots: true, width: 4 },
+    note: { kind: "hand", at: [60, 470], text: "pick one…", hidden: true },
+  },
+  steps: [
+    /* 0 */ {},
+    /* 1 */ { A: { color: "red", width: 9 }, note: "show" },
+    /* 2 */ { s1: { color: "blue" }, s2: { color: "blue" }, s3: { color: "blue" }, s7: { color: "blue" }, note: { text: "…it crosses these four" } },
+    /* 3 */ { B: { color: "red", width: 9 }, s4: { color: "blue" }, s5: { color: "blue" }, s6: { color: "blue" }, note: { text: "and one more crosses the rest" } },
+  ],
+});
+</script>
+
+<!-- ============================ 5 · thanks ============================ -->
+<section class="slide" data-title="Thanks">
+  <div class="center"><div>
+    <h1 style="font-size:110px">Thank you!</h1>
+    <p class="hand" style="font-size:44px">questions? ✿</p>
+    <p class="small" style="margin-top:40px"><a href="notes.html">Background notes for this talk →</a></p>
+    <p class="mute small"><a href="https://yashaswinimathur.github.io/">yashaswinimathur.github.io</a></p>
+  </div></div>
+</section>
+
+</main>
+</body>
+</html>
