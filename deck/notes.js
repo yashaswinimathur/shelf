@@ -128,3 +128,20 @@
     if (new URL(a.href, location.href).origin !== location.origin) a.rel = "noopener";
   }, true);
 })();
+
+/* pop-ups (.tip > .pop) stay on screen: when one opens near an edge, slide it sideways */
+(() => {
+  if (window.__popFit) return; window.__popFit = true;
+  const fit = (e) => {
+    const tip = e.target.closest && e.target.closest(".tip"); if (!tip) return;
+    const pop = tip.querySelector(":scope > .pop"); if (!pop) return;
+    pop.style.transform = "";
+    requestAnimationFrame(() => {
+      const r = pop.getBoundingClientRect(), pad = 8, w = document.documentElement.clientWidth;
+      const dx = r.left < pad ? pad - r.left : r.right > w - pad ? w - pad - r.right : 0;
+      if (dx) pop.style.transform = `translateX(calc(-50% + ${Math.round(dx)}px))`;
+    });
+  };
+  document.addEventListener("focusin", fit);
+  document.addEventListener("mouseover", fit);
+})();
