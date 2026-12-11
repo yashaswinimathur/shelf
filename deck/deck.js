@@ -130,3 +130,6 @@
     if (new URL(a.href, location.href).origin !== location.origin) a.rel = "noopener";
   }, true);
 })();
+
+/* the Shelf icon in the browser tab, unless the page has its own */
+(() => { if (document.querySelector('link[rel~="icon"]')) return; const l = document.createElement("link"); l.rel = "icon"; l.type = "image/svg+xml"; l.href = "https://yashaswinimathur.github.io/shelf/favicon.svg"; document.head.append(l); })();

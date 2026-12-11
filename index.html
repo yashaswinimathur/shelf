@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shelf · Yashaswini Mathur</title>
-<meta name="description" content="Talks, notes and annotated papers by Yashaswini Mathur: slides, background notes and papers with reading notes.">
+<meta name="description" content="Talks, background notes and annotated papers by Yashaswini Mathur, written so every step can be followed.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Gochi+Hand&family=Patrick+Hand&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="deck/theme.css">
@@ -12,41 +13,73 @@
 <script src="deck/figure.js"></script>
 <script src="deck/notes.js"></script>
 <style>
-  .shelf-item { margin: 0 0 22px; }
-  .shelf-item h2 { margin-bottom: 4px; }
-  .shelf-item p { margin: 0 0 4px; }
+  .opening { font-size: 1.08em; max-width: 40em; }
+  .opening .hand { font-family: var(--hand); font-size: 1.15em; color: var(--accent); }
+  .shelf-group { margin: 40px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); font-size: 22px; }
+  .shelf-item { margin: 0 0 18px; }
+  .shelf-item .shelf-kind { display: block; margin: 0; line-height: 1.2; }
+  .shelf-item h3 { margin: 1px 0 2px; font-size: 20px; }
+  .shelf-item h3 a { text-decoration: none; }
+  .shelf-item h3 a:hover { text-decoration: underline; }
+  .shelf-item p { margin: 0; color: var(--mute); }
   .shelf-kind { font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
-  #private { margin-top: 34px; padding-top: 14px; border-top: 2px dashed color-mix(in srgb, var(--line) 30%, transparent); }
   #private[hidden] { display: none; }
-  #private h2 { font-size: 1.15em; }
-  .lock-ask { font: 400 15px var(--font); color: var(--mute); }
+  .private-note { font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 44px 0 -26px; }
+  .lock-ask { font: 400 15px var(--font); color: var(--mute); margin-top: 40px; }
   .lock-ask summary { cursor: pointer; width: fit-content; }
   .lock-ask form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .lock-ask input { font: 400 16px var(--mono); letter-spacing: .05em; color: var(--ink); background: transparent; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 14em; }
   .lock-ask button, #forget { font: 700 15px var(--font); color: #1d1c1a; background: var(--hi); border: 2px solid var(--line); border-radius: 10px; padding: 6px 14px; cursor: pointer; }
-  #forget { background: none; color: var(--mute); font-weight: 400; font-size: 13px; border-width: 1.5px; padding: 2px 10px; }
+  #forget { background: none; color: var(--mute); font-weight: 400; font-size: 13px; border-width: 1.5px; padding: 2px 10px; margin-top: 10px; }
   #lockmsg { min-height: 1.3em; color: var(--accent); font-size: 14px; margin: 6px 0 0; }
+  .howto { margin: 36px 0 0; font-size: 15.5px; }
+  .howto summary { cursor: pointer; font-weight: 600; width: fit-content; }
+  .howto ol { margin: 8px 0 6px; padding-left: 22px; }
+  .howto li { margin: 3px 0; }
+  .howto code, .codes code { font: 400 14px var(--mono); }
+  .codes { margin: 22px 0 0; padding: 12px 16px; border: 2px dashed color-mix(in srgb, var(--line) 35%, transparent); border-radius: 12px; font-size: 15.5px; }
+  .codes p { margin: 0 0 6px; }
+  .codes table { border-collapse: collapse; margin: 4px 0 6px; }
+  .codes td { padding: 3px 14px 3px 0; vertical-align: top; }
+  .codes td code { white-space: nowrap; user-select: all; }
+  .codes .mute { color: var(--mute); font-size: 14px; }
 </style>
 </head>
 <body>
 <div class="page">
 <header class="top">
   <p class="kick">Shelf</p>
-  <h1>Talks, notes and papers</h1>
+  <h1>Papers, one step at a time</h1>
   <div class="byline" data-home><span>Yashaswini Mathur</span><span>·</span><a href="https://yashaswinimathur.github.io/">homepage</a><button data-toggle="dark" title="light / dark">◐</button></div>
 </header>
 <article>
-<!-- Public items: one <div class="shelf-item"> each. Copy a finished folder in from shelf-drafts and add it here.
-     Kinds: Talk (slides + notes), Notes, Annotated paper. Locked items are listed below by tools/hub.ps1, never here. -->
+<p class="opening">Papers skip steps. This shelf puts them back: slides from my talks, background notes that fill in what the paper takes for granted, and papers read with four pens in the margin. <span class="hand"><span style="color:var(--c-red)">red: slow down</span> · <span style="color:var(--c-blue)">blue: skim</span> · <span style="color:var(--c-green)">green: in plain words</span> · <span style="color:var(--c-purple)">purple: remember</span></span></p>
+
+<!-- Public items, grouped: Talks, Notes, Annotated papers. Copy a finished folder in from shelf-drafts and add it here.
+     Locked items are listed below by tools/hub.ps1, never here. -->
+<h2 class="shelf-group">Talks</h2>
 <div class="shelf-item">
-  <span class="shelf-kind">Talk · demo</span>
-  <h2>Approximation, one picture at a time</h2>
+  <span class="shelf-kind">demo</span>
+  <h3><a href="demo/slides.html">Approximation, one picture at a time</a></h3>
   <p><a href="demo/slides.html">Slides</a> · <a href="demo/notes.html">Notes</a></p>
 </div>
 
 <section id="private" hidden>
-  <h2>Private, shared with you</h2>
+  <p class="private-note">Shared with you</p>
   <div id="mine"></div>
+  <div class="codes" id="codes" hidden></div>
+  <details class="howto" id="howto">
+    <summary>Saving your notes online: get a GitHub token (once per device)</summary>
+    <p>Private pages have <b>✎ edit</b> for comments and notes. Without a token they stay on this device; with one they are saved, encrypted, in a secret gist on your own GitHub account, and the others on the page see them.</p>
+    <ol>
+      <li>Sign in to GitHub (a free account is enough) and open <a href="https://github.com/settings/personal-access-tokens/new">Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
+      <li>Name it (say <i>Shelf notes</i>) and pick an expiry, e.g. one year.</li>
+      <li>Leave <i>Repository access</i> as it is. Under <i>Permissions → Account permissions</i>, set <b>Gists</b> to <b>Read and write</b>. Nothing else.</li>
+      <li>Generate it and copy it (it starts with <code>github_pat_</code>).</li>
+      <li>On any private page: <b>✎ edit</b> → <b>⚙</b> → paste it. It is kept on this device for the whole site, so you do this once per device.</li>
+    </ol>
+    <p>The token can only read and write your gists. Keep it to yourself; you can delete it on GitHub at any time.</p>
+  </details>
   <button id="forget" hidden>Forget my code on this device</button>
 </section>
 <details class="lock-ask" id="ask" hidden>
@@ -62,12 +95,15 @@
 <script>
 /* The locked list: x/list.json holds, for each person, the private items they can open, encrypted under their code
    (built by shelf-drafts/tools/hub.ps1). The code is remembered for the whole site under "nb:code", the same one the
-   private pages use, so it is typed once per device. Nobody without a code learns what (or whether) anything is listed. */
+   private pages use, so it is typed once per device. Nobody without a code learns what (or whether) anything is listed.
+   The owner's list also holds everyone's code (list.share), shown only to the owner, to send along with the link. */
 (() => {
   const CK = "nb:code", $ = (id) => document.getElementById(id);
   const norm = (c) => c.toLowerCase().replace(/[^a-z0-9]/g, "");
   const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const get = (k) => { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch (x) { return null; } };
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const GROUPS = [["slides", "Slides"], ["notes", "Notes"], ["paper", "Annotated papers"]];
   let L = null;
   async function open(code) {
     if (!L) L = await (await fetch("x/list.json", { cache: "no-store" })).json();
@@ -80,14 +116,28 @@
   }
   function show(list) {
     const box = $("mine"); box.textContent = "";
-    for (const it of list.items) {
-      const d = document.createElement("div"); d.className = "shelf-item";
-      const kind = document.createElement("span"); kind.className = "shelf-kind"; kind.textContent = "Private";
-      const h = document.createElement("h2"); const a = document.createElement("a"); a.href = it.url; a.textContent = it.title; h.append(a);
-      d.append(kind, h);
-      if (it.about) { const p = document.createElement("p"); p.textContent = it.about; d.append(p); }
-      box.append(d);
+    for (const [kind, name] of GROUPS) {
+      const items = list.items.filter((it) => (it.kind || "notes") === kind);
+      if (!items.length) continue;
+      box.append(el("h2", "shelf-group", name));
+      for (const it of items) {
+        const d = el("div", "shelf-item"), h = el("h3", "shelf-title"), a = el("a", "", it.title);
+        a.href = it.url; h.append(a); d.append(h);
+        if (it.about) d.append(el("p", "", it.about));
+        box.append(d);
+      }
     }
+    const S = list.share, c = $("codes"); c.textContent = "";
+    if (S) {   // only in the owner's list
+      c.append(el("p", "", "To share: send the link and the person's code. One code opens everything that person has been added to."));
+      const p = el("p"); const a = el("a", "", S.link); a.href = S.link; p.append("Link: ", a); c.append(p);
+      const t = el("table");
+      for (const q of S.people) {
+        const tr = el("tr"); tr.append(el("td", "", q.name)); const td = el("td"); td.append(el("code", "", q.code)); tr.append(td, el("td", "mute", q.items.join(" · "))); t.append(tr);
+      }
+      c.append(t, el("p", "mute", "Also send them the token steps below if they will write notes."));
+      c.hidden = false;
+    } else c.hidden = true;
     $("private").hidden = false; $("forget").hidden = false; $("ask").hidden = true;
   }
   function ask(msg) { $("ask").hidden = false; $("lockmsg").textContent = msg || ""; if (msg) $("ask").open = true; }

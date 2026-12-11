@@ -156,3 +156,6 @@
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", add) : add();
 })();
+
+/* the Shelf icon in the browser tab, unless the page has its own */
+(() => { if (document.querySelector('link[rel~="icon"]')) return; const l = document.createElement("link"); l.rel = "icon"; l.type = "image/svg+xml"; l.href = "https://yashaswinimathur.github.io/shelf/favicon.svg"; document.head.append(l); })();
