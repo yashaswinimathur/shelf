@@ -146,13 +146,13 @@
   document.addEventListener("mouseover", fit);
 })();
 
-/* back to the Shelf hub: a link at the start of the header line (not on the hub itself, whose byline has data-home) */
+/* back to the hub (Obvious in Hindsight): a link at the start of the header line (not on the hub itself, whose byline has data-home) */
 (() => {
   if (window.__shelfHome) return; window.__shelfHome = true;
   const add = () => {
     const b = document.querySelector("header .byline, .byline");
     if (!b || b.hasAttribute("data-home") || b.querySelector(".shelf-home")) return;
-    b.insertAdjacentHTML("afterbegin", '<a class="shelf-home" href="https://yashaswinimathur.github.io/shelf/" data-same-tab title="all talks, notes and papers">← Shelf</a><span>·</span>');
+    b.insertAdjacentHTML("afterbegin", '<a class="shelf-home" href="https://yashaswinimathur.github.io/shelf/" data-same-tab title="all talks, notes and papers">← Obvious in Hindsight</a><span>·</span>');
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", add) : add();
 })();
