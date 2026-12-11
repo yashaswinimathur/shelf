@@ -13,6 +13,8 @@
 <script src="deck/figure.js"></script>
 <script src="deck/notes.js"></script>
 <style>
+  h1 .hind { display: inline-block; font: 400 1.12em/1 var(--hand-title, "Gochi Hand", cursive); letter-spacing: 0; color: var(--accent); transform: rotate(-4deg); padding: 0 .12em; margin-left: .05em;
+    background: linear-gradient(transparent 55%, color-mix(in srgb, var(--hi) 85%, transparent) 55%, color-mix(in srgb, var(--hi) 85%, transparent) 88%, transparent 88%); }
   .opening { font-size: 1.08em; max-width: 40em; }
   .shelf-group { margin: 40px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); font-size: 22px; }
   .shelf-item { margin: 0 0 18px; }
@@ -51,7 +53,7 @@
 <body>
 <div class="page">
 <header class="top">
-  <h1>Obvious in Hindsight</h1>
+  <h1>Obvious <span class="hind">in hindsight</span></h1>
   <div class="byline" data-home><span>Yashaswini Mathur</span><span>·</span><a href="https://yashaswinimathur.github.io/">homepage</a><button data-toggle="dark" title="light / dark">◐</button></div>
 </header>
 <article>
