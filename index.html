@@ -4,25 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shelf · Yashaswini Mathur</title>
+<meta name="description" content="Talks, notes and annotated papers by Yashaswini Mathur: slides, background notes and papers with reading notes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Gochi+Hand&family=Patrick+Hand&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="deck/theme.css">
 <link rel="stylesheet" href="deck/notes.css">
 <script src="deck/figure.js"></script>
 <script src="deck/notes.js"></script>
+<style>
+  .shelf-item { margin: 0 0 22px; }
+  .shelf-item h2 { margin-bottom: 4px; }
+  .shelf-item p { margin: 0 0 4px; }
+  .shelf-kind { font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  #private { margin-top: 34px; padding-top: 14px; border-top: 2px dashed color-mix(in srgb, var(--line) 30%, transparent); }
+  #private[hidden] { display: none; }
+  #private h2 { font-size: 1.15em; }
+  .lock-ask { font: 400 15px var(--font); color: var(--mute); }
+  .lock-ask summary { cursor: pointer; width: fit-content; }
+  .lock-ask form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .lock-ask input { font: 400 16px var(--mono); letter-spacing: .05em; color: var(--ink); background: transparent; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 14em; }
+  .lock-ask button, #forget { font: 700 15px var(--font); color: #1d1c1a; background: var(--hi); border: 2px solid var(--line); border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+  #forget { background: none; color: var(--mute); font-weight: 400; font-size: 13px; border-width: 1.5px; padding: 2px 10px; }
+  #lockmsg { min-height: 1.3em; color: var(--accent); font-size: 14px; margin: 6px 0 0; }
+</style>
 </head>
 <body>
 <div class="page">
 <header class="top">
-  <p class="kick">Shelf: talks, notes and papers</p>
-  <h1>Slides and background notes</h1>
+  <p class="kick">Shelf</p>
+  <h1>Talks, notes and papers</h1>
   <div class="byline"><span>Yashaswini Mathur</span><span>·</span><a href="https://yashaswinimathur.github.io/">homepage</a><button data-toggle="dark" title="light / dark">◐</button></div>
 </header>
 <article>
-<!-- One <h2> per published talk. Copy a finished folder in from shelf-drafts and add a line here. -->
-<h2>Demo: approximation, one picture at a time</h2>
-<p><a href="demo/slides.html">Slides</a> · <a href="demo/notes.html">Notes</a></p>
+<!-- Public items: one <div class="shelf-item"> each. Copy a finished folder in from shelf-drafts and add it here.
+     Kinds: Talk (slides + notes), Notes, Annotated paper. Locked items are listed below by tools/hub.ps1, never here. -->
+<div class="shelf-item">
+  <span class="shelf-kind">Talk · demo</span>
+  <h2>Approximation, one picture at a time</h2>
+  <p><a href="demo/slides.html">Slides</a> · <a href="demo/notes.html">Notes</a></p>
+</div>
+
+<section id="private" hidden>
+  <h2>Private, shared with you</h2>
+  <div id="mine"></div>
+  <button id="forget" hidden>Forget my code on this device</button>
+</section>
+<details class="lock-ask" id="ask" hidden>
+  <summary>Have a code? Open what's shared with you</summary>
+  <form id="lockform">
+    <input id="code" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="your code" aria-label="code">
+    <button>Open</button>
+  </form>
+  <p id="lockmsg"></p>
+</details>
 </article>
 </div>
+<script>
+/* The locked list: x/list.json holds, for each person, the private items they can open, encrypted under their code
+   (built by shelf-drafts/tools/hub.ps1). The code is remembered for the whole site under "nb:code", the same one the
+   private pages use, so it is typed once per device. Nobody without a code learns what (or whether) anything is listed. */
+(() => {
+  const CK = "nb:code", $ = (id) => document.getElementById(id);
+  const norm = (c) => c.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const get = (k) => { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch (x) { return null; } };
+  let L = null;
+  async function open(code) {
+    if (!L) L = await (await fetch("x/list.json", { cache: "no-store" })).json();
+    const pw = await crypto.subtle.importKey("raw", new TextEncoder().encode(norm(code)), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(L.salt), iterations: L.iter, hash: "SHA-256" }, pw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    for (const s of L.slots) {
+      try { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(s.iv) }, k, unb64(s.ct)))); } catch (x) {}
+    }
+    return null;
+  }
+  function show(list) {
+    const box = $("mine"); box.textContent = "";
+    for (const it of list.items) {
+      const d = document.createElement("div"); d.className = "shelf-item";
+      const kind = document.createElement("span"); kind.className = "shelf-kind"; kind.textContent = "Private";
+      const h = document.createElement("h2"); const a = document.createElement("a"); a.href = it.url; a.textContent = it.title; h.append(a);
+      d.append(kind, h);
+      if (it.about) { const p = document.createElement("p"); p.textContent = it.about; d.append(p); }
+      box.append(d);
+    }
+    $("private").hidden = false; $("forget").hidden = false; $("ask").hidden = true;
+  }
+  function ask(msg) { $("ask").hidden = false; $("lockmsg").textContent = msg || ""; if (msg) $("ask").open = true; }
+  $("lockform").onsubmit = async (e) => {
+    e.preventDefault();
+    const code = $("code").value; if (!norm(code)) return;
+    $("lockmsg").textContent = "checking…";
+    let list = null;
+    try { list = await open(code); } catch (x) { return ask("Couldn't check the code (" + x.message + ")."); }
+    if (!list) return ask("That code doesn't open anything here.");
+    try { localStorage.setItem(CK, norm(code)); } catch (x) {}
+    show(list);
+  };
+  $("forget").onclick = () => {
+    if (!confirm("Forget your code on this device? Private pages will ask for it again.")) return;
+    try { for (const k of Object.keys(localStorage)) if (k === CK || /^nb:[a-z0-9]+$/.test(k)) localStorage.removeItem(k); sessionStorage.clear(); } catch (x) {}
+    location.reload();
+  };
+  const saved = get(CK);
+  if (!saved) return ask();
+  open(saved).then((list) => (list ? show(list) : ask("Your saved code doesn't open anything here."))).catch(() => ask());
+})();
+</script>
 </body>
 </html>
