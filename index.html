@@ -13,7 +13,7 @@
 <script src="deck/figure.js"></script>
 <script src="deck/notes.js"></script>
 <style>
-  h1 .hind { position: relative; isolation: isolate; display: inline-block; font: 400 1.12em/1 "Gochi Hand", cursive; letter-spacing: 0; color: var(--accent); transform: rotate(-4deg); padding: 0 .12em; margin-left: .05em; }
+  h1 .hind { position: relative; isolation: isolate; display: inline-block; font: 400 1.12em/1 "Gochi Hand", cursive; letter-spacing: 0; color: var(--accent); transform: translateY(-.12em) rotate(-4deg); padding: 0 .12em; margin-left: .05em; }
   /* the highlighter stroke: a solid rounded band (no hard gradient stops, so it stays smooth when tilted) */
   h1 .hind::before { content: ""; position: absolute; z-index: -1; left: -.04em; right: -.06em; top: .5em; bottom: .1em; background: color-mix(in srgb, var(--hi) 85%, transparent); border-radius: .08em .3em .1em .25em; transform: rotate(.6deg); }
   .opening { font-size: 1.08em; max-width: 40em; }
