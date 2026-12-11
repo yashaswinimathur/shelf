@@ -116,3 +116,17 @@
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
 })();
+
+/* links: everything opens in a new tab except jumps within the page (#…) and the page tabs (nav.pages, .pager).
+   Set at click time, so links added later (hub list, notes) follow the same rule. */
+(() => {
+  if (window.__newTabLinks) return; window.__newTabLinks = true;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.target || a.hasAttribute("download")) return;
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#") || /^(mailto|tel|javascript):/i.test(href) || a.closest("nav.pages, .pager, [data-same-tab]")) return;
+    a.target = "_blank";
+    if (new URL(a.href, location.href).origin !== location.origin) a.rel = "noopener";
+  }, true);
+})();

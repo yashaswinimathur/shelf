@@ -88,12 +88,24 @@
     const dark = pref === null ? matchMedia("(prefers-color-scheme: dark)").matches : pref === "1";
     document.body.classList.toggle("dark", dark);
     document.querySelectorAll("[data-toggle=dark]").forEach((b) => (b.onclick = () => { const on = document.body.classList.toggle("dark"); try { localStorage.setItem("notes-dark", on ? "1" : "0"); } catch (x) {} }));
+    // text size: A− / A+ next to the dark button, remembered on this device for every page
+    const SIZES = [0.8, 0.9, 1, 1.1, 1.2, 1.32, 1.45, 1.6];
+    let si = 2; try { const s = +localStorage.getItem("notes-size"); if (SIZES.includes(s)) si = SIZES.indexOf(s); } catch (x) {}
+    const page = document.querySelector(".page");
+    const applySize = () => { if (page) page.style.zoom = SIZES[si] === 1 ? "" : SIZES[si]; try { localStorage.setItem("notes-size", SIZES[si]); } catch (x) {} };
+    const dk = document.querySelector("[data-toggle=dark]");
+    if (dk && page) {
+      dk.insertAdjacentHTML("afterend", `<button data-size="-1" title="smaller text">A−</button><button data-size="1" title="larger text">A+</button>`);
+      dk.parentNode.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => { si = Math.max(0, Math.min(SIZES.length - 1, si + +b.dataset.size)); applySize(); }));
+    }
+    applySize();
     // contents from the h2 headings
     const toc = document.getElementById("toc");
     if (toc) {
       const hs = [...document.querySelectorAll("article h2")];
       hs.forEach((h, i) => { if (!h.id) h.id = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "s" + i; });
-      toc.innerHTML = hs.map((h) => `<a href="#${h.id}">${h.textContent}</a>`).join("");
+      toc.innerHTML = hs.map((h) => `<a href="#${h.id}">${h.innerHTML.replace(/<a [^>]*>|<\/a>/g, "")}</a>`).join("");
+      if (window.renderMathInElement) renderMathInElement(toc, MATH);
     }
     if (window.renderMathInElement) renderMathInElement(document.querySelector("article") || document.body, MATH);
     document.querySelectorAll("svg.fig").forEach(stepper);
@@ -101,4 +113,18 @@
     window.notes = { print: () => window.print(), beforePrint, afterPrint };
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
+})();
+
+/* links: everything opens in a new tab except jumps within the page (#…) and the page tabs (nav.pages, .pager).
+   Set at click time, so links added later (hub list, notes) follow the same rule. */
+(() => {
+  if (window.__newTabLinks) return; window.__newTabLinks = true;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.target || a.hasAttribute("download")) return;
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#") || /^(mailto|tel|javascript):/i.test(href) || a.closest("nav.pages, .pager, [data-same-tab]")) return;
+    a.target = "_blank";
+    if (new URL(a.href, location.href).origin !== location.origin) a.rel = "noopener";
+  }, true);
 })();
