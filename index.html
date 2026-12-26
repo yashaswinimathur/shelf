@@ -24,6 +24,7 @@
   .shelf-item h3 a { text-decoration: none; }
   .shelf-item h3 a:hover { text-decoration: underline; }
   .shelf-item p { margin: 0; color: var(--mute); }
+  .shelf-item p.shelf-who { margin-top: 2px; font-size: 14px; font-style: italic; }
   .shelf-kind { font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
   #private[hidden] { display: none; }
   .shelf-tabs { display: flex; gap: 8px; margin: 26px 0 -14px; }
@@ -131,6 +132,10 @@
         const d = el("div", "shelf-item"), h = el("h3", "shelf-title"), a = el("a", "", it.title);
         a.href = it.url; h.append(a); d.append(h);
         if (it.about) d.append(el("p", "", it.about));
+        if (list.share) {   // the owner sees who else each item is shared with
+          const who = list.share.people.filter((q) => q.items.includes(it.title)).map((q) => q.name);
+          d.append(el("p", "shelf-who", who.length ? "Shared with " + who.join(", ") : "Only you"));
+        }
         box.append(d);
       }
     }
