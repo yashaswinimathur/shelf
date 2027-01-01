@@ -123,7 +123,7 @@
     const a = e.target.closest && e.target.closest("a[href]");
     if (!a || a.target || a.hasAttribute("download")) return;
     const href = a.getAttribute("href");
-    if (!href || href.startsWith("#") || /^(mailto|tel|javascript):/i.test(href) || a.closest("nav.pages, .pager, [data-same-tab]")) return;
+    if (!href || href.startsWith("#") || /^(mailto|tel|javascript):/i.test(href) || a.closest("nav.pages, .pager, [data-same-tab], a.rl, a.pl")) return;   // a.rl, a.pl: result and paper links between the tabs of a guide
     a.target = "_blank";
     if (new URL(a.href, location.href).origin !== location.origin) a.rel = "noopener";
   }, true);
